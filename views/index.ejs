@@ -5,168 +5,151 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Meeting Room Booking System</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <style>
-    body { background-color: #f4f7fa; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { background-color: #f4f7fa; font-family: 'Poppins', sans-serif; }
     .gradient-header { background: linear-gradient(135deg, #4b6cb7 0%, #182848 100%); color: white; }
-    .card { border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); border: none; }
-    .btn-primary { background: #4b6cb7; border: none; }
+    .card { border-radius: 16px; box-shadow: 0 8px 24px rgba(0,0,0,0.06); border: none; }
+    .btn-primary { background: #4b6cb7; border: none; transition: 0.3s; }
+    .btn-primary:hover { background: #3a5998; transform: translateY(-2px); }
     .fade-in { animation: fadeIn 0.6s; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-    .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
-    .calendar-day { border: 1px solid #e3e6f0; padding: 8px; min-height: 90px; border-radius: 6px; background: #fff; font-size: 0.85rem; }
-    .event-pending { background: #fff3cd; border-left: 3px solid #ffc107; padding: 2px 4px; margin-top: 3px; border-radius: 3px; font-size: 0.75rem; }
-    .event-approved { background: #d1e7dd; border-left: 3px solid #198754; padding: 2px 4px; margin-top: 3px; border-radius: 3px; font-size: 0.75rem; }
-    .event-rejected { background: #f8d7da; border-left: 3px solid #dc3545; padding: 2px 4px; margin-top: 3px; border-radius: 3px; font-size: 0.75rem; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+    .input-group-text { background: #f8f9fc; border: none; }
+    .form-control, .form-select { border-radius: 10px; padding: 10px 15px; border: 1px solid #e3e6f0; }
+    .form-control:focus, .form-select:focus { box-shadow: 0 0 0 0.25rem rgba(75,108,183,0.25); border-color: #4b6cb7; }
+    .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
+    .calendar-day { border: 1px solid #e3e6f0; padding: 10px; min-height: 100px; border-radius: 10px; background: #fff; font-size: 0.85rem; }
+    .event-pending { background: #fff3cd; border-left: 4px solid #ffc107; padding: 4px; margin-top: 5px; border-radius: 4px; font-size: 0.75rem; }
+    .event-approved { background: #d1e7dd; border-left: 4px solid #198754; padding: 4px; margin-top: 5px; border-radius: 4px; font-size: 0.75rem; }
+    .event-rejected { background: #f8d7da; border-left: 4px solid #dc3545; padding: 4px; margin-top: 5px; border-radius: 4px; font-size: 0.75rem; }
     #loadingSpinner { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 9999; }
+    .stat-card { border-left: 4px solid; border-radius: 12px; }
   </style>
 </head>
 <body>
 
   <div id="loadingSpinner" class="spinner-border text-primary" style="display:none;" role="status"><span class="visually-hidden">Loading...</span></div>
 
-  <nav class="navbar navbar-expand-lg gradient-header shadow-sm">
-    <div class="container-fluid">
-      <a class="navbar-brand text-white fw-bold" href="#"><i class="fas fa-calendar-check me-2"></i>MeetingBook Pro</a>
+  <nav class="navbar navbar-expand-lg gradient-header shadow-sm py-3">
+    <div class="container-fluid px-4">
+      <a class="navbar-brand text-white fw-bold fs-4" href="#"><i class="fas fa-calendar-check me-2"></i>MeetBook Pro</a>
       <div>
         <% if (!isAdmin) { %>
-          <button class="btn btn-light btn-sm rounded-pill px-3" data-bs-toggle="modal" data-bs-target="#adminLoginModal"><i class="fas fa-lock me-1"></i>Admin</button>
+          <button class="btn btn-light btn-sm rounded-pill px-4 fw-semibold" data-bs-toggle="modal" data-bs-target="#adminLoginModal"><i class="fas fa-lock me-1"></i>Admin</button>
         <% } else { %>
-          <button class="btn btn-danger btn-sm rounded-pill px-3" onclick="logoutAdmin()"><i class="fas fa-sign-out-alt me-1"></i>Logout</button>
+          <button class="btn btn-danger btn-sm rounded-pill px-4 fw-semibold" onclick="logoutAdmin()"><i class="fas fa-sign-out-alt me-1"></i>Logout</button>
         <% } %>
       </div>
     </div>
   </nav>
 
-  <div class="container my-4">
+  <div class="container my-5">
     <!-- USER BOOKING SECTION -->
     <div class="row g-4">
-      <div class="col-lg-7">
-        <div class="card p-4 fade-in">
-          <h4 class="mb-4 text-primary"><i class="fas fa-file-signature me-2"></i>Request a Booking</h4>
+      <div class="col-lg-8">
+        <div class="card p-4 p-md-5 fade-in">
+          <h3 class="mb-4 text-primary fw-bold"><i class="fas fa-file-signature me-2"></i>Request a Meeting Room</h3>
           <form id="bookingForm">
             <input type="hidden" name="csrfToken" value="<%= csrfToken %>">
             <div class="row g-3">
               <div class="col-md-12">
-                <label class="form-label fw-semibold">Department Name</label>
-                <input type="text" class="form-control rounded-3" name="department" required>
+                <label class="form-label fw-semibold text-muted">Department Name</label>
+                <div class="input-group"><span class="input-group-text"><i class="fas fa-building"></i></span><input type="text" class="form-control" name="department" required></div>
               </div>
               <div class="col-md-6">
-                <label class="form-label fw-semibold">Venue Required</label>
-                <select class="form-select rounded-3" name="venue" id="venueSelect" required>
-                  <option value="">Select Venue</option>
-                  <option>POD Room</option><option>FGD Room</option><option>Conference Room</option>
-                  <option>Basement Hall</option><option>Observer Room</option>
+                <label class="form-label fw-semibold text-muted">Venue Required</label>
+                <select class="form-select" name="venue" id="venueSelect" required>
+                  <option value="">Select Venue</option><option>POD Room</option><option>FGD Room</option><option>Conference Room</option><option>Basement Hall</option><option>Observer Room</option>
                 </select>
               </div>
               <div class="col-md-6" id="podDiv" style="display:none;">
-                <label class="form-label fw-semibold">Select POD</label>
-                <select class="form-select rounded-3" name="pod" id="podSelect">
-                  <option>POD 1</option><option>POD 2</option><option>POD 3</option><option>POD 4</option><option>POD 5</option>
-                </select>
+                <label class="form-label fw-semibold text-muted">Select POD</label>
+                <select class="form-select" name="pod" id="podSelect"><option>POD 1</option><option>POD 2</option><option>POD 3</option><option>POD 4</option><option>POD 5</option></select>
               </div>
               <div class="col-md-4">
-                <label class="form-label fw-semibold">Booking Date</label>
-                <input type="date" class="form-control rounded-3" name="date" id="dateInput" required>
+                <label class="form-label fw-semibold text-muted">Date</label>
+                <input type="date" class="form-control" name="date" id="dateInput" required>
               </div>
               <div class="col-md-4">
-                <label class="form-label fw-semibold">Start Time</label>
-                <input type="time" class="form-control rounded-3" name="startTime" id="startTimeInput" required>
+                <label class="form-label fw-semibold text-muted">Start Time</label>
+                <input type="time" class="form-control" name="startTime" id="startTimeInput" required>
               </div>
               <div class="col-md-4">
-                <label class="form-label fw-semibold">End Time</label>
-                <input type="time" class="form-control rounded-3" name="endTime" id="endTimeInput" required>
+                <label class="form-label fw-semibold text-muted">End Time</label>
+                <input type="time" class="form-control" name="endTime" id="endTimeInput" required>
               </div>
+              <div class="col-md-12"><div id="availabilityIndicator" class="fw-bold mt-1"></div></div>
               <div class="col-md-12">
-                <div id="availabilityIndicator" class="fw-bold"></div>
-              </div>
-              <div class="col-md-12">
-                <label class="form-label fw-semibold">Purpose of Meeting</label>
-                <textarea class="form-control rounded-3" name="purpose" rows="2" required></textarea>
+                <label class="form-label fw-semibold text-muted">Purpose</label>
+                <textarea class="form-control" name="purpose" rows="2" required></textarea>
               </div>
               <div class="col-md-4">
-                <label class="form-label fw-semibold">Participants</label>
-                <input type="number" class="form-control rounded-3" name="participants" min="1" required>
+                <label class="form-label fw-semibold text-muted">Participants</label>
+                <input type="number" class="form-control" name="participants" min="1" required>
               </div>
               <div class="col-md-8">
-                <label class="form-label fw-semibold">Requested By</label>
-                <input type="text" class="form-control rounded-3" name="requestedBy" required>
+                <label class="form-label fw-semibold text-muted">Requested By</label>
+                <input type="text" class="form-control" name="requestedBy" required>
               </div>
               <div class="col-md-6">
-                <label class="form-label fw-semibold">Email Address</label>
-                <input type="email" class="form-control rounded-3" name="email" required>
+                <label class="form-label fw-semibold text-muted">Email</label>
+                <div class="input-group"><span class="input-group-text"><i class="fas fa-envelope"></i></span><input type="email" class="form-control" name="email" required></div>
               </div>
               <div class="col-md-6">
-                <label class="form-label fw-semibold">Phone Number</label>
-                <input type="tel" class="form-control rounded-3" name="phone" required>
+                <label class="form-label fw-semibold text-muted">Phone</label>
+                <div class="input-group"><span class="input-group-text"><i class="fas fa-phone"></i></span><input type="tel" class="form-control" name="phone" required></div>
               </div>
               <div class="col-md-12">
-                <label class="form-label fw-semibold">Additional Notes</label>
-                <textarea class="form-control rounded-3" name="notes" rows="2"></textarea>
+                <label class="form-label fw-semibold text-muted">Additional Notes</label>
+                <textarea class="form-control" name="notes" rows="2"></textarea>
               </div>
             </div>
-            <button type="button" class="btn btn-primary w-100 mt-4 py-2 rounded-3 fw-bold" onclick="showSummary()"><i class="fas fa-eye me-2"></i>Review Booking</button>
+            <button type="button" class="btn btn-primary w-100 mt-4 py-3 rounded-pill fw-bold" onclick="showSummary()"><i class="fas fa-eye me-2"></i>Review Booking</button>
           </form>
         </div>
       </div>
-
-      <!-- Info / Available Rooms -->
-      <div class="col-lg-5">
-        <div class="card p-4 bg-light fade-in h-100">
-          <h4 class="text-primary mb-3"><i class="fas fa-info-circle me-2"></i>Guidelines</h4>
-          <ul class="list-group list-group-flush">
-            <li class="list-group-item bg-transparent"><i class="fas fa-check text-success me-2"></i>Requests are sent to Administration for approval.</li>
-            <li class="list-group-item bg-transparent"><i class="fas fa-check text-success me-2"></i>Real-time availability checking enabled.</li>
-            <li class="list-group-item bg-transparent"><i class="fas fa-check text-success me-2"></i>POD Rooms require specific POD selection.</li>
-          </ul>
+      <div class="col-lg-4">
+        <div class="card p-4 bg-light fade-in h-100 border-0">
+          <h4 class="text-primary fw-bold mb-4"><i class="fas fa-info-circle me-2"></i>Guidelines</h4>
+          <div class="list-group list-group-flush bg-transparent">
+            <div class="list-group-item bg-transparent px-0"><i class="fas fa-check-circle text-success me-2"></i>Requests go to Admin for approval.</div>
+            <div class="list-group-item bg-transparent px-0"><i class="fas fa-check-circle text-success me-2"></i>Real-time availability checking.</div>
+            <div class="list-group-item bg-transparent px-0"><i class="fas fa-check-circle text-success me-2"></i>POD Rooms require specific selection.</div>
+          </div>
         </div>
       </div>
     </div>
 
     <!-- ADMIN DASHBOARD -->
     <% if (isAdmin) { %>
-    <div class="card p-4 mt-4 fade-in">
-      <h3 class="text-primary mb-4"><i class="fas fa-tachometer-alt me-2"></i>Admin Dashboard</h3>
-      
-      <!-- Stats Cards -->
-      <div class="row g-3 mb-4" id="statsCards">
-        <div class="col-md-2"><div class="card text-center p-3 border-primary"><h6>Total</h6><h3 id="statTotal" class="text-primary">0</h3></div></div>
-        <div class="col-md-2"><div class="card text-center p-3 border-warning"><h6>Pending</h6><h3 id="statPending" class="text-warning">0</h3></div></div>
-        <div class="col-md-2"><div class="card text-center p-3 border-success"><h6>Approved</h6><h3 id="statApproved" class="text-success">0</h3></div></div>
-        <div class="col-md-2"><div class="card text-center p-3 border-danger"><h6>Rejected</h6><h3 id="statRejected" class="text-danger">0</h3></div></div>
-        <div class="col-md-2"><div class="card text-center p-3 border-info"><h6>Today</h6><h3 id="statToday" class="text-info">0</h3></div></div>
-        <div class="col-md-2"><div class="card text-center p-3 border-secondary"><h6>Top Venue</h6><h5 id="statTop" class="text-secondary mt-2">N/A</h5></div></div>
+    <div class="card p-4 p-md-5 mt-5 fade-in border-0">
+      <h3 class="text-primary fw-bold mb-4"><i class="fas fa-tachometer-alt me-2"></i>Admin Dashboard</h3>
+      <div class="row g-3 mb-4">
+        <div class="col-md-2"><div class="card stat-card border-primary p-3 text-center"><h6 class="text-muted">Total</h6><h3 class="text-primary fw-bold" id="statTotal">0</h3></div></div>
+        <div class="col-md-2"><div class="card stat-card border-warning p-3 text-center"><h6 class="text-muted">Pending</h6><h3 class="text-warning fw-bold" id="statPending">0</h3></div></div>
+        <div class="col-md-2"><div class="card stat-card border-success p-3 text-center"><h6 class="text-muted">Approved</h6><h3 class="text-success fw-bold" id="statApproved">0</h3></div></div>
+        <div class="col-md-2"><div class="card stat-card border-danger p-3 text-center"><h6 class="text-muted">Rejected</h6><h3 class="text-danger fw-bold" id="statRejected">0</h3></div></div>
+        <div class="col-md-2"><div class="card stat-card border-info p-3 text-center"><h6 class="text-muted">Today</h6><h3 class="text-info fw-bold" id="statToday">0</h3></div></div>
+        <div class="col-md-2"><div class="card stat-card border-secondary p-3 text-center"><h6 class="text-muted">Top Venue</h6><h5 class="text-secondary fw-bold mt-2" id="statTop">N/A</h5></div></div>
       </div>
 
-      <!-- Filters -->
-      <form id="filterForm" class="row g-2 mb-3 align-items-end">
-        <div class="col"><input type="date" name="date" class="form-control rounded-3"></div>
-        <div class="col"><input type="text" name="department" placeholder="Department" class="form-control rounded-3"></div>
-        <div class="col">
-          <select name="venue" class="form-select rounded-3">
-            <option value="">All Venues</option><option>POD Room</option><option>FGD Room</option><option>Conference Room</option><option>Basement Hall</option><option>Observer Room</option>
-          </select>
-        </div>
-        <div class="col">
-          <select name="status" class="form-select rounded-3">
-            <option value="">All Status</option><option>Pending</option><option>Approved</option><option>Rejected</option>
-          </select>
-        </div>
-        <div class="col"><button type="button" class="btn btn-primary rounded-3 w-100" onclick="loadBookings()"><i class="fas fa-search me-1"></i>Filter</button></div>
+      <form id="filterForm" class="row g-2 mb-4 align-items-end bg-light p-3 rounded">
+        <div class="col"><input type="date" name="date" class="form-control rounded-pill"></div>
+        <div class="col"><input type="text" name="department" placeholder="Department" class="form-control rounded-pill"></div>
+        <div class="col"><select name="venue" class="form-select rounded-pill"><option value="">All Venues</option><option>POD Room</option><option>FGD Room</option><option>Conference Room</option><option>Basement Hall</option><option>Observer Room</option></select></div>
+        <div class="col"><select name="status" class="form-select rounded-pill"><option value="">All Status</option><option>Pending</option><option>Approved</option><option>Rejected</option></select></div>
+        <div class="col"><button type="button" class="btn btn-primary rounded-pill w-100" onclick="loadBookings()"><i class="fas fa-search me-1"></i>Filter</button></div>
       </form>
 
-      <!-- Table -->
-      <div class="table-responsive mb-4">
-        <table class="table table-hover align-middle border">
-          <thead class="table-light">
-            <tr><th>Dept</th><th>Venue</th><th>Date</th><th>Time</th><th>Status</th><th>Actions</th></tr>
-          </thead>
+      <div class="table-responsive mb-5 shadow-sm rounded">
+        <table class="table table-hover align-middle bg-white mb-0">
+          <thead class="table-light"><tr><th>Dept</th><th>Venue</th><th>Date</th><th>Time</th><th>Status</th><th>Actions</th></tr></thead>
           <tbody id="bookingTableBody"></tbody>
         </table>
       </div>
 
-      <!-- Calendar -->
-      <h5 class="text-primary"><i class="fas fa-calendar-alt me-2"></i>Calendar View</h5>
+      <h5 class="text-primary fw-bold mb-3"><i class="fas fa-calendar-alt me-2"></i>Calendar View</h5>
       <div id="calendarView" class="calendar-grid"></div>
     </div>
     <% } %>
@@ -176,17 +159,17 @@
   <div class="modal fade" id="summaryModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content rounded-4">
     <div class="modal-header gradient-header"><h5 class="modal-title text-white"><i class="fas fa-clipboard-check me-2"></i>Booking Summary</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
     <div class="modal-body" id="summaryContent"></div>
-    <div class="modal-footer"><button class="btn btn-secondary rounded-3" data-bs-dismiss="modal">Edit</button><button class="btn btn-primary rounded-3 px-4" onclick="submitBooking()">Confirm Booking</button></div>
+    <div class="modal-footer"><button class="btn btn-secondary rounded-pill px-4" data-bs-dismiss="modal">Edit</button><button class="btn btn-primary rounded-pill px-4" onclick="submitBooking()">Confirm Booking</button></div>
   </div></div></div>
 
   <div class="modal fade" id="adminLoginModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content rounded-4">
     <div class="modal-header gradient-header"><h5 class="modal-title text-white"><i class="fas fa-lock me-2"></i>Admin Login</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
-    <div class="modal-body">
+    <div class="modal-body p-4">
       <input type="hidden" id="adminCsrf" value="<%= csrfToken %>">
-      <div class="mb-3"><label>Username</label><input type="text" id="adminUser" class="form-control rounded-3" value="admin"></div>
-      <div class="mb-3"><label>Password</label><input type="password" id="adminPass" class="form-control rounded-3" value="admin123"></div>
-      <div id="loginError" class="text-danger mb-2"></div>
-      <button class="btn btn-primary w-100 rounded-3" onclick="loginAdmin()">Login</button>
+      <div class="mb-3"><label class="fw-semibold">Username</label><input type="text" id="adminUser" class="form-control rounded-pill" value="admin"></div>
+      <div class="mb-3"><label class="fw-semibold">Password</label><input type="password" id="adminPass" class="form-control rounded-pill" value="admin123"></div>
+      <div id="loginError" class="text-danger mb-2 small fw-semibold"></div>
+      <button class="btn btn-primary w-100 rounded-pill py-2 fw-bold" onclick="loginAdmin()">Login</button>
     </div>
   </div></div></div>
 
@@ -195,49 +178,40 @@
     <div class="modal-body" id="detailsContent"></div>
   </div></div></div>
 
-  <!-- Toast -->
-  <div class="toast align-items-center text-white bg-success border-0 position-fixed top-0 end-0 m-4" id="successToast" role="alert"><div class="d-flex"><div class="toast-body" id="toastMsg"></div><button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button></div></div>
+  <div class="toast align-items-center text-white bg-success border-0 position-fixed top-0 end-0 m-4" id="successToast" role="alert"><div class="d-flex"><div class="toast-body fw-semibold" id="toastMsg"></div><button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button></div></div>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
   <script>
     const csrfToken = "<%= csrfToken %>";
-    // Set min date for past prevention
     document.getElementById('dateInput').min = new Date().toISOString().split('T')[0];
+    let availTimeout;
 
-    // POD Logic
     document.getElementById('venueSelect').addEventListener('change', e => {
       document.getElementById('podDiv').style.display = e.target.value === 'POD Room' ? 'block' : 'none';
-      checkAvailability();
+      debounceAvail();
     });
-    ['dateInput', 'startTimeInput', 'endTimeInput'].forEach(id => document.getElementById(id).addEventListener('change', checkAvailability));
+    ['dateInput', 'startTimeInput', 'endTimeInput'].forEach(id => document.getElementById(id).addEventListener('change', debounceAvail));
 
-    // Availability Auto-Check
+    function debounceAvail() { clearTimeout(availTimeout); availTimeout = setTimeout(checkAvailability, 400); }
+
     async function checkAvailability() {
-      const v = document.getElementById('venueSelect').value;
-      const p = document.getElementById('podSelect').value;
-      const d = document.getElementById('dateInput').value;
-      const s = document.getElementById('startTimeInput').value;
-      const e = document.getElementById('endTimeInput').value;
+      const v = document.getElementById('venueSelect').value, p = document.getElementById('podSelect').value;
+      const d = document.getElementById('dateInput').value, s = document.getElementById('startTimeInput').value, e = document.getElementById('endTimeInput').value;
       const ind = document.getElementById('availabilityIndicator');
       if(!v || !d || !s || !e) { ind.innerHTML = ''; return; }
-      const res = await fetch(`/api/availability?venue=${v}&pod=${p}&date=${d}&startTime=${s}&endTime=${e}`);
+      const res = await fetch(`/api/availability?venue=${v}&pod=${p}&date=${d}&startTime=${s}&endTime=${e}`, { credentials: 'include' });
       const data = await res.json();
       ind.innerHTML = data.available ? '<span class="text-success"><i class="fas fa-check-circle me-1"></i>Available</span>' : '<span class="text-danger"><i class="fas fa-times-circle me-1"></i>Already Booked</span>';
     }
 
-    // Summary & Submit
     function showSummary() {
       const f = document.getElementById('bookingForm');
       if(!f.checkValidity()) { f.reportValidity(); return; }
       const fd = new FormData(f);
-      document.getElementById('summaryContent').innerHTML = `
-        <table class="table table-bordered"><tbody>
-        <tr><th>Department</th><td>${fd.get('department')}</td></tr>
-        <tr><th>Venue</th><td>${fd.get('venue')} ${fd.get('venue')==='POD Room'?'('+fd.get('pod')+')':''}</td></tr>
-        <tr><th>Date/Time</th><td>${fd.get('date')} (${fd.get('startTime')} - ${fd.get('endTime')})</td></tr>
-        <tr><th>Purpose</th><td>${fd.get('purpose')}</td></tr>
-        <tr><th>Participants</th><td>${fd.get('participants')}</td></tr>
-        <tr><th>Requestor</th><td>${fd.get('requestedBy')} (${fd.get('email')}, ${fd.get('phone')})</td></tr>
+      document.getElementById('summaryContent').innerHTML = `<table class="table table-bordered"><tbody>
+        <tr><th>Department</th><td>${fd.get('department')}</td></tr><tr><th>Venue</th><td>${fd.get('venue')} ${fd.get('venue')==='POD Room'?'('+fd.get('pod')+')':''}</td></tr>
+        <tr><th>Date/Time</th><td>${fd.get('date')} (${fd.get('startTime')} - ${fd.get('endTime')})</td></tr><tr><th>Purpose</th><td>${fd.get('purpose')}</td></tr>
+        <tr><th>Participants</th><td>${fd.get('participants')}</td></tr><tr><th>Requestor</th><td>${fd.get('requestedBy')} (${fd.get('email')}, ${fd.get('phone')})</td></tr>
         </tbody></table>`;
       new bootstrap.Modal(document.getElementById('summaryModal')).show();
     }
@@ -246,84 +220,71 @@
       const f = document.getElementById('bookingForm');
       const fd = Object.fromEntries(new FormData(f).entries());
       fd.csrfToken = csrfToken;
-      const res = await fetch('/api/bookings', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(fd) });
+      const res = await fetch('/api/bookings', { method: 'POST', headers: {'Content-Type':'application/json'}, credentials: 'include', body: JSON.stringify(fd) });
       const data = await res.json();
       bootstrap.Modal.getInstance(document.getElementById('summaryModal')).hide();
-      if(res.ok) {
-        f.reset(); document.getElementById('podDiv').style.display='none'; document.getElementById('availabilityIndicator').innerHTML='';
-        showToast(data.message);
-      } else { showToast(data.error, true); }
+      if(res.ok) { f.reset(); document.getElementById('podDiv').style.display='none'; document.getElementById('availabilityIndicator').innerHTML=''; showToast(data.message); } 
+      else { showToast(data.error, true); }
     }
 
-    // Toast
     function showToast(msg, isError=false) {
       const t = new bootstrap.Toast(document.getElementById('successToast'));
       const el = document.getElementById('successToast');
       el.className = `toast align-items-center text-white border-0 position-fixed top-0 end-0 m-4 bg-${isError?'danger':'success'}`;
-      document.getElementById('toastMsg').textContent = msg;
-      t.show();
+      document.getElementById('toastMsg').textContent = msg; t.show();
     }
 
-    // Admin Logic
     async function loginAdmin() {
       const body = new URLSearchParams();
       body.append('username', document.getElementById('adminUser').value);
       body.append('password', document.getElementById('adminPass').value);
       body.append('csrfToken', csrfToken);
-      const res = await fetch('/admin/login', { method: 'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'}, body });
-      if(res.ok) location.reload(); else document.getElementById('loginError').textContent = 'Invalid credentials';
+      const res = await fetch('/admin/login', { method: 'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'}, credentials: 'include', body });
+      const data = await res.json();
+      if(res.ok) location.reload(); else document.getElementById('loginError').textContent = data.error || 'Invalid credentials';
     }
-    async function logoutAdmin() {
-      await fetch('/admin/logout', { method: 'POST' });
-      location.reload();
-    }
+    async function logoutAdmin() { await fetch('/admin/logout', { method: 'POST', credentials: 'include' }); location.reload(); }
 
     <% if (isAdmin) { %>
     async function loadBookings() {
       document.getElementById('loadingSpinner').style.display = 'block';
       const params = new URLSearchParams(new FormData(document.getElementById('filterForm'))).toString();
-      const res = await fetch('/api/admin/bookings?' + params);
+      const res = await fetch('/api/admin/bookings?' + params, { credentials: 'include' });
       const data = await res.json();
       document.getElementById('loadingSpinner').style.display = 'none';
       
-      document.getElementById('statTotal').textContent = data.stats.total;
-      document.getElementById('statPending').textContent = data.stats.pending;
-      document.getElementById('statApproved').textContent = data.stats.approved;
-      document.getElementById('statRejected').textContent = data.stats.rejected;
-      document.getElementById('statToday').textContent = data.stats.today;
-      document.getElementById('statTop').textContent = data.stats.mostBooked;
+      document.getElementById('statTotal').textContent = data.stats.total; document.getElementById('statPending').textContent = data.stats.pending;
+      document.getElementById('statApproved').textContent = data.stats.approved; document.getElementById('statRejected').textContent = data.stats.rejected;
+      document.getElementById('statToday').textContent = data.stats.today; document.getElementById('statTop').textContent = data.stats.mostBooked;
 
       document.getElementById('bookingTableBody').innerHTML = data.bookings.map(b => `
-        <tr>
-          <td>${b.department}</td><td>${b.venue} ${b.pod?'('+b.pod+')':''}</td>
-          <td>${b.date}</td><td>${b.startTime} - ${b.endTime}</td>
+        <tr><td>${b.department}</td><td>${b.venue} ${b.pod?'('+b.pod+')':''}</td><td>${b.date}</td><td>${b.startTime} - ${b.endTime}</td>
           <td><span class="badge bg-${b.status==='Approved'?'success':b.status==='Rejected'?'danger':'warning'}">${b.status}</span></td>
           <td>
-            <button class="btn btn-sm btn-info rounded-3" onclick="viewDetails('${b._id}')"><i class="fas fa-eye"></i></button>
-            <button class="btn btn-sm btn-success rounded-3" onclick="updateStatus('${b._id}', 'Approved')"><i class="fas fa-check"></i></button>
-            <button class="btn btn-sm btn-danger rounded-3" onclick="updateStatus('${b._id}', 'Rejected')"><i class="fas fa-times"></i></button>
-            <button class="btn btn-sm btn-outline-danger rounded-3" onclick="deleteBooking('${b._id}')"><i class="fas fa-trash"></i></button>
-          </td>
-        </tr>`).join('');
-
+            <button class="btn btn-sm btn-info rounded-circle" onclick="viewDetails('${b._id}')"><i class="fas fa-eye"></i></button>
+            <button class="btn btn-sm btn-success rounded-circle" onclick="updateStatus('${b._id}', 'Approved')"><i class="fas fa-check"></i></button>
+            <button class="btn btn-sm btn-danger rounded-circle" onclick="updateStatus('${b._id}', 'Rejected')"><i class="fas fa-times"></i></button>
+            <button class="btn btn-sm btn-outline-danger rounded-circle" onclick="deleteBooking('${b._id}')"><i class="fas fa-trash"></i></button>
+          </td></tr>`).join('');
       renderCalendar(data.bookings);
     }
 
     function renderCalendar(bookings) {
-      const today = new Date(); const y = today.getFullYear(); const m = today.getMonth();
-      const firstDay = new Date(y, m, 1).getDay(); const days = new Date(y, m+1, 0).getDate();
-      let html = '<div class="row text-center fw-bold mb-2 text-muted"><div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div></div><div class="calendar-grid">';
+      const today = new Date(), y = today.getFullYear(), m = today.getMonth();
+      const firstDay = new Date(y, m, 1).getDay(), days = new Date(y, m+1, 0).getDate();
+      let html = '<div class="row text-center fw-bold mb-2 text-muted"><div class="col">Sun</div><div class="col">Mon</div><div class="col">Tue</div><div class="col">Wed</div><div class="col">Thu</div><div class="col">Fri</div><div class="col">Sat</div></div><div class="calendar-grid">';
       for(let i=0; i<firstDay; i++) html += '<div class="calendar-day bg-light"></div>';
       for(let d=1; d<=days; d++) {
         const ds = `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
         const evs = bookings.filter(b=>b.date===ds).map(b=>`<div class="event-${b.status.toLowerCase()}">${b.venue}</div>`).join('');
-        html += `<div class="calendar-day"><strong>${d}</strong>${evs}</div>`;
+        const isToday = ds === new Date().toISOString().split('T')[0] ? 'border-primary shadow-sm' : '';
+        html += `<div class="calendar-day ${isToday}"><strong>${d}</strong>${evs}</div>`;
       }
       document.getElementById('calendarView').innerHTML = html + '</div>';
     }
 
     function viewDetails(id) {
-      fetch('/api/admin/bookings').then(r=>r.json()).then(d=>{
+      fetch('/api/admin/bookings', { credentials: 'include' }).then(r=>r.json()).then(d=>{
         const b = d.bookings.find(x=>x._id===id);
         document.getElementById('detailsContent').innerHTML = `<table class="table"><tbody>
           <tr><th>Department</th><td>${b.department}</td></tr><tr><th>Venue</th><td>${b.venue} ${b.pod?'('+b.pod+')':''}</td></tr>
@@ -336,12 +297,12 @@
     }
 
     async function updateStatus(id, status) {
-      const res = await fetch(`/api/admin/bookings/${id}/status`, { method: 'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify({status, csrfToken}) });
+      const res = await fetch(`/api/admin/bookings/${id}/status`, { method: 'PUT', headers:{'Content-Type':'application/json'}, credentials: 'include', body: JSON.stringify({status, csrfToken}) });
       if(res.ok) loadBookings();
     }
     async function deleteBooking(id) {
       if(!confirm('Delete this booking?')) return;
-      const res = await fetch(`/api/admin/bookings/${id}`, { method: 'DELETE', headers:{'Content-Type':'application/json'}, body: JSON.stringify({csrfToken}) });
+      const res = await fetch(`/api/admin/bookings/${id}`, { method: 'DELETE', headers:{'Content-Type':'application/json'}, credentials: 'include', body: JSON.stringify({csrfToken}) });
       if(res.ok) loadBookings();
     }
     loadBookings();
